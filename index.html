@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Chat Board — Smart Assistant</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">✦</span>
+          <span class="logo-text">AI Chat Board</span>
+        </div>
+        <button class="btn-new-chat" id="newChatBtn" title="Nayi chat shuru karein">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          Nayi Chat
+        </button>
+      </div>
+
+      <div class="sidebar-section">
+        <p class="section-label">Mode</p>
+        <div class="mode-tabs">
+          <button class="mode-tab active" data-mode="chat" id="modeChat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Chat
+          </button>
+          <button class="mode-tab" data-mode="image" id="modeImage">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            Image
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <p class="section-label">Language / Zubaan</p>
+        <select class="lang-select" id="langSelect">
+          <option value="auto">Auto Detect</option>
+          <option value="ur">اردو (Urdu)</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+
+      <div class="sidebar-section">
+        <p class="section-label">Voice / Awaaz</p>
+        <label class="toggle-row">
+          <span>Auto speak replies</span>
+          <input type="checkbox" id="autoSpeak" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="sidebar-section chat-history-section">
+        <p class="section-label">Chat History</p>
+        <div class="chat-history" id="chatHistory"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn-settings" id="settingsBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          Settings
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="main">
+      <header class="main-header">
+        <button class="btn-menu" id="menuBtn" aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <h1 class="header-title" id="headerTitle">AI Assistant</h1>
+        <div class="header-badge" id="modeBadge">💬 Chat Mode</div>
+      </header>
+
+      <div class="chat-container" id="chatContainer">
+        <div class="welcome-screen" id="welcomeScreen">
+          <div class="welcome-icon">✦</div>
+          <h2>Assalam o Alaikum! Welcome</h2>
+          <p class="welcome-sub">Apna smart AI assistant — English aur Urdu dono mein baat karein, awaaz se bhi!</p>
+          <div class="welcome-cards">
+            <button class="welcome-card" data-prompt="Mujhe Python programming sikhne mein madad karo">
+              <span class="card-icon">💻</span>
+              <span>Programming help</span>
+            </button>
+            <button class="welcome-card" data-prompt="Explain quantum physics in simple Urdu">
+              <span class="card-icon">🔬</span>
+              <span>Science explain karo</span>
+            </button>
+            <button class="welcome-card" data-prompt="A beautiful sunset over Lahore with Minar-e-Pakistan, digital art">
+              <span class="card-icon">🎨</span>
+              <span>Picture banao</span>
+            </button>
+            <button class="welcome-card" data-prompt="Meri zindagi ke masle mein mujhe guide karo">
+              <span class="card-icon">🧭</span>
+              <span>Life guidance</span>
+            </button>
+          </div>
+        </div>
+        <div class="messages" id="messages"></div>
+      </div>
+
+      <!-- Input Area -->
+      <div class="input-area">
+        <div class="input-wrapper">
+          <div class="voice-indicator" id="voiceIndicator" hidden>
+            <span class="pulse-dot"></span>
+            <span>Sun raha hoon... / Listening...</span>
+          </div>
+          <div class="input-row">
+            <button class="btn-voice" id="voiceBtn" title="Voice se baat karein (Mic)">
+              <svg class="mic-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="23"/>
+                <line x1="8" y1="23" x2="16" y2="23"/>
+              </svg>
+              <svg class="stop-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" hidden>
+                <rect x="6" y="6" width="12" height="12" rx="2"/>
+              </svg>
+            </button>
+            <textarea
+              id="messageInput"
+              class="message-input"
+              placeholder="Apna sawal likhein... / Type your message..."
+              rows="1"
+              autofocus
+            ></textarea>
+            <button class="btn-send" id="sendBtn" title="Bhejein / Send" disabled>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </div>
+          <p class="input-hint" id="inputHint">Enter bhejne ke liye · Shift+Enter nayi line · 🎤 Mic se awaaz se baat karein</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settingsModal" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Settings / Settings</h3>
+        <button class="btn-close" id="closeSettings">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="apiKeyInput">OpenAI API Key</label>
+          <input type="password" id="apiKeyInput" placeholder="sk-..." autocomplete="off">
+          <small>Apni API key yahan daalein. <a href="https://platform.openai.com/api-keys" target="_blank">Key hasil karein</a></small>
+        </div>
+        <div class="form-group">
+          <label for="modelSelect">AI Model</label>
+          <select id="modelSelect">
+            <option value="gpt-4o-mini">GPT-4o Mini (Tez / Fast)</option>
+            <option value="gpt-4o">GPT-4o (Behtar / Better)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="imageModelSelect">Image Model</label>
+          <select id="imageModelSelect">
+            <option value="dall-e-3">DALL-E 3 (High Quality)</option>
+            <option value="dall-e-2">DALL-E 2 (Sasta / Cheaper)</option>
+          </select>
+        </div>
+        <button class="btn-save" id="saveSettings">Save / Mehfooz karein</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
